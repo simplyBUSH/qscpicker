@@ -1,10 +1,10 @@
-package com.cpicker
+package com.qscpicker
 
 import android.graphics.Bitmap
 
 object NativePicker {
     init {
-        System.loadLibrary("cpicker")
+        System.loadLibrary("qscpicker")
     }
 
     @Volatile

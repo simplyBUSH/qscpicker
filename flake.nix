@@ -33,9 +33,6 @@
         pkgs:
         let
           lib = pkgs.lib;
-
-          # Pinned SDK/NDK versions matching modern AGP and Android 15/16
-          # (MediaProjection screen capture + SYSTEM_ALERT_WINDOW overlay APIs)
           primaryBuildToolsVersion = "36.0.0";
           buildToolsVersions = [
             "35.0.1"
@@ -47,8 +44,8 @@
           ];
           ndkVersion = "29.0.14206865"; # NDK r29 LTS
           cmakeVersions = [
-            "3.22.1" # AGP default
-            "3.31.6" # Modern CMake 3.x without CMake 4 breaking older CMakeLists.txt
+            "3.22.1"
+            "3.31.6"
           ];
 
           jdk = pkgs.jdk21;
@@ -82,7 +79,6 @@
                 ndkVersions = [ ndkVersion ];
                 includeCmake = pkgs.stdenv.hostPlatform.isx86_64 || pkgs.stdenv.hostPlatform.isDarwin;
 
-                # Emulator & system images (only enabled in devShells.emulator)
                 includeEmulator = enableEmulator;
                 includeSystemImages = enableEmulator;
                 systemImageTypes = [ "google_apis" ];
@@ -98,53 +94,42 @@
               androidNdkRoot = "${androidHome}/ndk/${ndkVersion}";
               aapt2Bin = "${androidHome}/build-tools/${primaryBuildToolsVersion}/aapt2";
             in
-            # Use clangStdenv so host C++ builds/tests match Android NDK's Clang toolchain
             (pkgs.mkShell.override { stdenv = pkgs.clangStdenv; }) {
-              name = if enableEmulator then "cpicker-android-cpp-emulator" else "cpicker-android-cpp";
+              name = if enableEmulator then "qscpicker-android-cpp-emulator" else "qscpicker-android-cpp";
 
               packages =
                 with pkgs;
                 [
-                  # Android SDK, NDK, platform-tools (adb), build-tools, cmdline-tools
                   androidSdk
 
-                  # JVM / Gradle / Kotlin shell (needed for MediaProjection & overlay WindowManager Service + JNI bridge)
-                  jdk
                   gradle
+                  jdk
                   kotlin
                   kotlin-language-server
 
-                  # C++ build, LSP, formatting, linting, and debugging tools
+                  ccache
                   clang-tools # clangd, clang-format, clang-tidy
                   cmake
+                  lldb
                   ninja
                   pkg-config
-                  ccache
-                  lldb
 
-                  # GPU / shader tooling (for OpenGL ES / Vulkan overlay rendering or GPU screen analysis)
-                  shaderc # glslc
                   glslang
+                  shaderc
                   vulkan-headers
 
-                  # Host C++ libraries for prototyping & unit-testing screen/color analysis algorithms on desktop
-                  # NOTE: For the Android APK .so targets, cross-compile third-party C++ deps using
-                  # $CMAKE_TOOLCHAIN_FILE (or CMake FetchContent / Gradle Prefab AARs). Android NDK already
-                  # bundles libandroid, libjnigraphics, libmediandk (AHardwareBuffer), libGLESv3, libEGL,
-                  # libvulkan, and liblog.
-                  opencv
-                  libyuv
-                  glm
-                  stb
-                  gtest
                   catch2_3
+                  glm
+                  gtest
+                  libyuv
+                  opencv
+                  stb
 
-                  # Physical device mirroring & debugging (great for testing overlays & screen capture)
                   scrcpy
                 ]
                 ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                   gdb
-                  binutils # readelf, nm, objdump for inspecting .so JNI symbols
+                  binutils
                 ];
 
               ANDROID_HOME = androidHome;
@@ -154,12 +139,9 @@
               CMAKE_TOOLCHAIN_FILE = "${androidNdkRoot}/build/cmake/android.toolchain.cmake";
               JAVA_HOME = "${jdk}";
 
-              # Critical on NixOS: override Maven-downloaded dynamically-linked aapt2 with Nix-patched aapt2
               GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${aapt2Bin}";
 
               shellHook = ''
-                # Append NDK llvm bin after host PATH so host `clang`/`clang++` stays wrapped by Nix
-                # while target-prefixed compilers (e.g. aarch64-linux-android35-clang++) remain on PATH.
                 export PATH="$PATH:${androidHome}/build-tools/${primaryBuildToolsVersion}:${androidNdkRoot}/toolchains/llvm/prebuilt/${ndkHostTag}/bin"
 
                 echo "Android C++ (NDK) dev shell ready:"

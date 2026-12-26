@@ -1,4 +1,4 @@
-package com.cpicker
+package com.qscpicker
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
@@ -104,7 +104,7 @@ class PickerAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private const val PREFS_NAME = "cpicker_prefs"
+        private const val PREFS_NAME = "qscpicker_prefs"
         private const val KEY_QS_DELAY_MS = "qs_delay_ms"
         private const val KEY_SHOW_TOAST = "show_toast"
         private const val MIN_QS_DELAY_MS = 100

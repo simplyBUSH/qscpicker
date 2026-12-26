@@ -1,4 +1,4 @@
-package com.cpicker
+package com.qscpicker
 
 import android.app.Activity
 import android.content.ClipData

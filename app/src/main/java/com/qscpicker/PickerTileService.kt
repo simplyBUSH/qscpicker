@@ -1,4 +1,4 @@
-package com.cpicker
+package com.qscpicker
 
 import android.app.PendingIntent
 import android.content.Intent

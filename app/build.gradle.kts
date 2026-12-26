@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.cpicker"
+    namespace = "com.qscpicker"
     compileSdk = 35
     buildToolsVersion = "36.0.0"
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "com.cpicker"
+        applicationId = "com.qscpicker"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
