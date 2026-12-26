@@ -1,0 +1,52 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+*/build/
+captures/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Android NDK / CMake / C++ native build & LSP cache
+.cxx/
+*/.cxx/
+.externalNativeBuild/
+*/.externalNativeBuild/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.cache/
+*.o
+*.a
+*.so
+*.d
+
+# Signing keys & local secrets
+*.jks
+*.keystore
+keystore.properties
+
+# Nix & direnv
+result
+result-*
+.direnv/
+
+# IDEs & editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# Profiling, logs & OS junk
+*.hprof
+*.log
+.DS_Store
+Thumbs.db

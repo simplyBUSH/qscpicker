@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Color Picker</string>
+    <string name="accessibility_description">Takes a temporary in-memory screenshot when you tap the Color Picker Quick Settings tile so you can pick a pixel color without repeated screen-share prompts.</string>
+</resources>
