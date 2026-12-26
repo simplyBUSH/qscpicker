@@ -26,6 +26,7 @@ object NativePicker {
         outBitmap: Bitmap,
         centerX: Int,
         centerY: Int,
-        zoomCells: Int,
+        innerCells: Int,
+        outerCells: Int,
     ): Int
 }

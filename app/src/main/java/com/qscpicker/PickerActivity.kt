@@ -148,7 +148,9 @@ class PickerActivity : Activity() {
             val sampleY = (event.y * screenshot.height / height.coerceAtLeast(1))
                 .roundToInt()
                 .coerceIn(0, screenshot.height - 1)
-            pickedColor = NativePicker.renderLoupe(screenshot, loupeBitmap, sampleX, sampleY, ZOOM_CELLS)
+            pickedColor = NativePicker.renderLoupe(
+                screenshot, loupeBitmap, sampleX, sampleY, INNER_ZOOM_CELLS, OUTER_ZOOM_CELLS
+            )
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -179,6 +181,7 @@ class PickerActivity : Activity() {
     }
 
     companion object {
-        private const val ZOOM_CELLS = 25
+        private const val INNER_ZOOM_CELLS = 9
+        private const val OUTER_ZOOM_CELLS = 29
     }
 }
