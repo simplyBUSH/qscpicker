@@ -179,6 +179,6 @@ class PickerActivity : Activity() {
     }
 
     companion object {
-        private const val ZOOM_CELLS = 11
+        private const val ZOOM_CELLS = 25
     }
 }

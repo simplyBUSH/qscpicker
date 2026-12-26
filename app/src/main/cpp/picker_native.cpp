@@ -51,10 +51,11 @@ Java_com_qscpicker_NativePicker_renderLoupe(
     cells = std::max(3,cells|1);
     const int half = cells/2;
     const float radius = 0.5f*std::min(outW,outH);
-    const float cellSize = (2.0f*radius)/cells;
     const float ringOuter = radius-2.0f;
-    const float ringInner = ringOuter-std::max(10.0f,radius*0.095f);
+    const float ringInner = ringOuter-std::max(18.0f,radius*0.21f);
     const float gridOuter = ringInner-2.0f;
+    const float cellSize = (2.0f*gridOuter)/cells;
+    const float borderW = std::clamp(cellSize*0.14f,1.0f,2.0f);
 
     for (int y = 0;y<outH;y++) {
         uint32_t* row = out+y*outStride;
@@ -73,22 +74,24 @@ Java_com_qscpicker_NativePicker_renderLoupe(
             } else if (dist>gridOuter) {
                 row[x] = rgba(sep,sep,sep);
             } else {
-                const int gx = std::clamp(int(x/cellSize),0,cells-1);
-                const int gy = std::clamp(int(y/cellSize),0,cells-1);
-                const float lx = x-gx*cellSize,ly = y-gy*cellSize;
+                const float fx = (dx/cellSize)+(cells*0.5f);
+                const float fy = (dy/cellSize)+(cells*0.5f);
+                const int gx = std::clamp(int(std::floor(fx)),0,cells-1);
+                const int gy = std::clamp(int(std::floor(fy)),0,cells-1);
+                const float lx = (fx-gx)*cellSize,ly = (fy-gy)*cellSize;
 
                 if (gx==half&&gy==half) {
-                    const float edge = std::min({lx,cellSize-1.0f-lx,ly,cellSize-1.0f-ly});
-                    if (edge<2.0f) { row[x] = rgba(0,0,0);continue; }
-                    if (edge<4.0f) { row[x] = rgba(255,255,255);continue; }
+                    const float edge = std::min({lx,cellSize-lx,ly,cellSize-ly});
+                    if (edge<borderW) { row[x] = rgba(0,0,0);continue; }
+                    if (edge<borderW*2.0f) { row[x] = rgba(255,255,255);continue; }
                 }
 
                 uint32_t px = sample(cx+gx-half,cy+gy-half);
 
-                if ((gx!=half||gy!=half)&&(lx<1.0f||ly<1.0f)) {
-                    uint8_t r = ((px&0xFF)*3+128)/4;
-                    uint8_t g = (((px>>8)&0xFF)*3+128)/4;
-                    uint8_t b = (((px>>16)&0xFF)*3+128)/4;
+                if ((gx!=half||gy!=half)&&(lx<0.75f||ly<0.75f)) {
+                    uint8_t r = ((px&0xFF)*9+128)/10;
+                    uint8_t g = (((px>>8)&0xFF)*9+128)/10;
+                    uint8_t b = (((px>>16)&0xFF)*9+128)/10;
                     px = rgba(r,g,b);
                 }
 
